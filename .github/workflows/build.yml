@@ -1,0 +1,38 @@
+name: Build Minecraft 1.12.2 Mod (RFG)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 8 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+
+      - name: Setup Gradle 8.5
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Mod with RetroFuturaGradle
+        run: gradle build --no-daemon
+
+      - name: Upload Mod JAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaleStalker-1.12.2-Mod-JAR
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
